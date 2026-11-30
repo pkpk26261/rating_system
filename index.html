@@ -1406,6 +1406,7 @@ body .app #data-dropdown #dt-display{margin:0 0 12px;padding:0 0 12px;border:0;b
     .name{ display:flex; align-items:center; gap:6px; font-weight:800; letter-spacing:.02em; line-height:1.05; min-width:0; }
     .name .student-name{ display:inline-block; max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:14px; }
     .seat-badge{ background: color-mix(in oklab, var(--seat) 22%, black); border:1px solid color-mix(in oklab, var(--seat) 60%, black); color:white; font-weight:800; font-variant-numeric: tabular-nums; padding:1px 6px; border-radius:999px; line-height:1.2; font-size:10px; flex:0 0 auto; }
+    .card-seat{ display:inline-flex; align-items:center; flex:none; }
     .who .seat-badge{ display:none; }
     .card.placeholder{ border:1px dashed var(--line); background: linear-gradient(135deg, rgba(255,255,255,.02), rgba(255,255,255,.01)); color: var(--muted); align-items:center; justify-content:center; gap:6px; min-height:72px; }
     .placeholder .seat-ind{ font-size:12px; opacity:.85; display:none; }
@@ -2969,16 +2970,31 @@ body .app #data-dropdown #dt-display{margin:0 0 12px;padding:0 0 12px;border:0;b
       border-color:color-mix(in oklab, var(--accent) 60%, #000);
       box-shadow:0 0 0 3px rgba(129,140,248,.18);
     }
+    .warn-missing-toggle{
+      display:inline-flex; align-items:center; gap:8px; min-height:44px;
+      white-space:nowrap; cursor:pointer;
+    }
+    .warn-missing-toggle input{ margin:0; flex-shrink:0; }
+    #warning-print{ white-space:nowrap; }
     .warn-summary{
       font-size:13px; color:var(--muted);
     }
     .warning-content{
-      margin-top:12px; overflow-y:auto; flex:1 1 0; min-height:0;
+      margin-top:12px; overflow:auto; flex:1 1 0; min-height:0;
+      display:flex; flex-direction:column;
+    }
+    .warning-results{
+      --warning-seat-width:72px;
+      --warning-name-width:144px;
+      --warning-average-width:136px;
+      --warning-score-width:84px;
+      --warning-violations-width:68px;
+      min-width:calc(var(--warning-seat-width) + var(--warning-name-width) + var(--warning-average-width) + var(--warning-score-width) + var(--warning-violations-width) + var(--warning-assignment-count) * 100px + 2px);
       display:flex; flex-direction:column; gap:18px;
     }
     .warning-class-group{
       background:var(--card); border-radius:14px;
-      border:1px solid var(--line); overflow:hidden;
+      border:1px solid var(--line); overflow:clip;
       box-shadow:var(--shadow);
       flex-shrink:0;
     }
@@ -2996,24 +3012,29 @@ body .app #data-dropdown #dt-display{margin:0 0 12px;padding:0 0 12px;border:0;b
       border-radius:999px; font-size:12px; font-weight:700;
     }
     .warning-table{
-      width:100%; border-collapse:separate; border-spacing:0;
+      width:100%; table-layout:fixed; border-collapse:separate; border-spacing:0;
       font-size:13px;
     }
+    .warning-col-seat{ width:var(--warning-seat-width); }
+    .warning-col-name{ width:var(--warning-name-width); }
+    .warning-col-average{ width:var(--warning-average-width); }
+    .warning-col-score{ width:var(--warning-score-width); }
+    .warning-col-violations{ width:var(--warning-violations-width); }
     .warning-table th, .warning-table td{
       padding:7px 12px; border-bottom:1px solid var(--line);
-      white-space:nowrap; vertical-align:middle;
+      text-align:left; overflow-wrap:anywhere; vertical-align:middle;
     }
-    .warning-table tr:last-child td{ border-bottom:0; }
-    .warning-table th{
+    .warning-table tbody tr:last-child td{ border-bottom:0; }
+    .warning-table thead :is(th,td){
       position:sticky; top:0; background:var(--card);
-      text-align:left; color:var(--muted); font-weight:600;
+      color:var(--muted); font-weight:600;
     }
     .warning-table tbody tr:hover td{ background:rgba(255,255,255,.03); }
     :root[data-theme="light"] .warning-table tbody tr:hover td{ background:rgba(0,0,0,.03); }
-    .warning-table .num{ text-align:right; font-variant-numeric:tabular-nums; }
+    .warning-table .num{ font-variant-numeric:tabular-nums; }
     .warn-fail{ color:var(--bad); font-weight:700; }
     .warn-pass{ color:var(--ok); }
-    .warn-gap{ font-size:11px; color:var(--muted); margin-left:4px; }
+    .warn-gap{ font-size:11px; color:var(--muted); margin-left:4px; white-space:nowrap; }
     .warn-pos{ color:var(--ok); }
     .warn-neg{ color:var(--bad); }
     .warn-viol{ color:var(--bronze); }
@@ -3038,7 +3059,7 @@ body .app #data-dropdown #dt-display{margin:0 0 12px;padding:0 0 12px;border:0;b
       .warning-empty .warn-empty-icon{font-size:40px;}
       .warn-empty-details{gap:12px;}
     }
-    :root[data-theme="light"] .warning-table th{ background:#fff; }
+    :root[data-theme="light"] .warning-table thead :is(th,td){ background:#fff; }
     :root[data-theme="light"] .warning-class-title{
       background:color-mix(in oklab, var(--accent) 5%, #fff);
     }
@@ -6382,7 +6403,7 @@ body .app #data-dropdown #dt-display{margin:0 0 12px;padding:0 0 12px;border:0;b
     .note-dot{
       transition: transform .2s ease, box-shadow .2s ease;
     }
-    .name[data-note]:hover .note-dot{
+    .card:has(.name[data-note]:hover) .note-dot{
       transform: scale(1.3);
       box-shadow: 0 0 10px rgba(245,158,11,.5);
     }
@@ -8544,6 +8565,7 @@ body[data-mode="list"] #students.grid.room-board .room-upright{padding:var(--roo
 body[data-mode="list"] #students.grid.room-board .room-upright .room-stats{width:100%;min-height:0;flex:0 0 auto;gap:4px;}
 body[data-mode="list"] #students.grid.room-board .room-upright .score-chip{box-sizing:border-box;min-width:0;max-width:100%;height:auto!important;min-height:0!important;line-height:1.15!important;font-size:var(--room-score-font,22px)!important;padding:1px 3px!important;color:var(--text);font-weight:850;white-space:nowrap;}
 body[data-mode="list"] #students.grid.room-board .room-upright .seat-badge{flex:0 0 auto;font-size:var(--room-seat-font,10px)!important;line-height:1.2!important;padding:0 4px!important;}
+body[data-mode="list"] #students.grid.room-board .room-upright .card-seat .note-dot{width:calc(var(--room-seat-font,10px) * .6);height:calc(var(--room-seat-font,10px) * .6);margin-left:calc(var(--room-seat-font,10px) * .3);}
 .room-selected-score{outline:3px solid var(--accent)!important;outline-offset:2px;z-index:6;}
 #room-score-add{color:var(--text);border-color:color-mix(in srgb,#10b981 45%,var(--line));background:color-mix(in srgb,#10b981 14%,var(--card));}
 #room-score-sub{color:var(--text);border-color:color-mix(in srgb,#ef4444 45%,var(--line));background:color-mix(in srgb,#ef4444 10%,var(--card));}
@@ -8788,6 +8810,45 @@ body[data-mode="seat"] #room-arrange-menu{min-height:44px;white-space:nowrap;fle
 #room-template-preview .room-door{border:0;overflow:visible;}
 #room-template-preview .room-preview-disabled{color:var(--danger,#c43b3b);background:repeating-linear-gradient(45deg,transparent,transparent 4px,var(--line) 4px,var(--line) 5px);}
 #room-template-preview [data-room-id]{pointer-events:none;}
+#room-print{flex-shrink:0;white-space:nowrap;}
+@media(max-width:1250px){body[data-mode="seat"] .main .controls-row{flex-wrap:wrap;}}
+#seat-print-sheet{display:none;color:#151515;font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;color-scheme:light;}
+#warning-print-sheet{
+  display:none;color:#151515;color-scheme:light;
+  font-family:"PingFang TC","Microsoft JhengHei","Noto Sans CJK TC",sans-serif;
+  --warning-seat-width:12mm;--warning-name-width:31mm;--warning-average-width:29mm;
+  --warning-score-width:16mm;--warning-violations-width:13mm;
+}
+#warning-print-sheet h1{margin:0 0 2mm;font-size:16pt;break-after:avoid;}
+#warning-print-sheet p{margin:0 0 2mm;font-size:10pt;break-after:avoid;}
+#warning-print-sheet .warning-table{margin-top:4mm;border-collapse:collapse;line-height:1.3;}
+#warning-print-sheet .warning-table thead{display:table-header-group;break-after:avoid;}
+#warning-print-sheet .warning-table tr{break-inside:avoid;}
+#warning-print-sheet .warning-table :is(th,td){position:static;padding:1mm 1.5mm;border:.5pt solid #999;background:#fff;color:#151515;font-size:10pt!important;}
+#warning-print-sheet .warning-table .warning-print-class{font-size:11pt!important;}
+#warning-print-sheet :is(.class-subject,.student-name,.warn-gap){color:inherit!important;}
+#warning-print-sheet .warning-table .warn-fail{color:#9a211d;}
+#seat-print-sheet h1{margin:0 0 3mm;font-size:16pt;line-height:1.2;overflow-wrap:anywhere;}
+.seat-print-map{position:relative;margin:0 auto;break-inside:avoid;}
+.seat-print-wall,.seat-print-object{position:absolute;box-sizing:border-box;}
+.seat-print-wall,.seat-print-object::before{border:.7pt solid #333;}
+.seat-print-object::before{content:"";position:absolute;inset:0;border-radius:1mm;transform:rotate(var(--seat-print-angle));}
+.seat-print-object[data-type="door"]::before,.seat-print-object[data-type="disabled"]::before{border-style:dashed;}
+.seat-print-object[data-type="bulletin"]::before{border-style:double;border-width:1mm;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact;}
+.seat-print-label{position:absolute;z-index:1;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;line-height:1.15;text-align:center;white-space:nowrap;}
+.seat-print-name{font-weight:700;}
+.seat-print-pending h2{margin:3mm 0 1mm;font-size:11pt;line-height:1.2;break-after:avoid;}
+.seat-print-pending table{width:100%;table-layout:fixed;border-collapse:collapse;}
+.seat-print-pending tr{break-inside:avoid;}
+.seat-print-pending td{padding:.75mm 2mm;border-bottom:.5pt solid #aaa;font-size:9pt;line-height:1.25;overflow-wrap:anywhere;vertical-align:top;}
+@media print{
+  html:has(>body.seat-printing),body.seat-printing{height:auto!important;overflow:visible!important;background:#fff!important;}
+  body.seat-printing>:not(#seat-print-sheet){display:none!important;}
+  body.seat-printing>#seat-print-sheet{display:block;}
+  html:has(>body.warning-printing),body.warning-printing{height:auto!important;overflow:visible!important;background:#fff!important;}
+  body.warning-printing>:not(#warning-print-sheet){display:none!important;}
+  body.warning-printing>#warning-print-sheet{display:block;}
+}
 /* END CLASSROOM STYLES */
 
 </style>
@@ -9306,11 +9367,13 @@ body[data-mode="seat"] #room-arrange-menu{min-height:44px;white-space:nowrap;fle
             <span class="warn-threshold-wrap">
               不及格門檻：<input id="warning-threshold-input" type="number" class="warn-threshold-input" min="0" max="100" value="60" />分
             </span>
+            <label class="warn-missing-toggle"><input id="warning-include-missing" type="checkbox" />顯示缺交學生</label>
+            <button id="warning-print" class="btn" type="button">列印</button>
             <span class="spacer"></span>
-            <span id="warning-summary" class="warn-summary"></span>
+            <span id="warning-summary" class="warn-summary" role="status"></span>
           </div>
-          <p class="hw-rules">未批改、免交不計平均；缺交以 0 分計入。只有可計算的平均低於門檻才列入預警。</p>
-          <div id="warning-content" class="warning-content"></div>
+          <p class="hw-rules">未批改、免交不計平均，缺交以 0 分計入。勾選後，平均達標但有缺交的學生也會列入預警。</p>
+          <div id="warning-content" class="warning-content" role="region" aria-label="成績預警結果" tabindex="0"></div>
         </section>
         <!-- 🎲 抽號模式（新版：抽籤動畫） -->
         <section id="draw-pane" class="hidden" aria-label="抽號模式">
@@ -14778,18 +14841,17 @@ const ClassroomLayout = (() => {
       const card=document.createElement('div');
       card.className='card' + (isHighlight ? ' match' : '');
 
-      const seatText = s.seat
-        ? `<span class="seat-badge">${highlightSeat(s.seat, qForHighlight)}</span>`
-        : '';
-
       const score = getScore(cls, s.id);   // ★
       const note = getNote(cls, s.id);
       const noteAttr = note ? ` data-note="${escapeHTML(s.noteHidden === true ? '有備註' : note)}"` : '';
       const noteDot = note ? '<span class="note-dot" title="有備註"></span>' : '';
+      const seatText = s.seat
+        ? `<span class="card-seat"><span class="seat-badge">${highlightSeat(s.seat, qForHighlight)}</span>${noteDot}</span>`
+        : '';
 
       card.innerHTML=`
         <div class="score-chip" id="score-${s.id}">${score}</div>
-        <div class="name"${noteAttr}>${seatText}${renderStudentName(s, cls, 'student-name', qForHighlight)}${noteDot}</div>
+        <div class="name"${noteAttr}>${seatText}${renderStudentName(s, cls, 'student-name', qForHighlight)}${s.seat ? '' : noteDot}</div>
         <div class="actions">
           <button class="btn add">+1分</button>
           <button class="btn sub">-1分</button>
@@ -19408,12 +19470,16 @@ function onTimerDone(){
       elSelect.value=e.target.value;elSelect.dispatchEvent(new Event('change'));
     });
     document.getElementById('warning-threshold-input')?.addEventListener('change', e => {
-      const v = Math.max(0, Math.min(100, Number(e.target.value) || 60));
+      const raw = e.target.valueAsNumber;
+      const v = Number.isFinite(raw) ? Math.max(0, Math.min(100, raw)) : 60;
       e.target.value = v;
       state.warningThreshold = v;
       saveSession('warning threshold change');
       renderWarning();
     });
+    document.getElementById('warning-include-missing')?.addEventListener('change', renderWarning);
+    document.getElementById('warning-print')?.addEventListener('click', printWarningReport);
+    window.addEventListener('afterprint', clearWarningPrint);
     // 同一個點擊行為支援滑鼠、觸控與鍵盤；選單不因滑鼠經過而突然打開。
     (()=>{
       const menu=document.getElementById('more-menu'), button=document.getElementById('mode-more'), dropdown=document.getElementById('more-dropdown');
@@ -21308,6 +21374,7 @@ elProgAdd?.addEventListener('click', ()=>{
       const summaryEl = document.getElementById('warning-summary');
       const threshInput = document.getElementById('warning-threshold-input');
       const clsSelect = document.getElementById('warning-class-select');
+      const includeMissing = document.getElementById('warning-include-missing')?.checked;
       if(!content) return;
 
       const threshold = state.warningThreshold ?? 60;
@@ -21336,8 +21403,9 @@ elProgAdd?.addEventListener('click', ()=>{
       const filterCls = clsSelect ? clsSelect.value : '';
       const targetOrder = filterCls ? [filterCls] : state.classOrder;
 
-      let totalFailing = 0, assessed = 0, unassessed = 0;
-      const fragments = [];
+      let totalWarned = 0, assessed = 0, unassessed = 0;
+      let assignmentCount = 0;
+      const groups = [];
 
       for(const cls of targetOrder){
         const hw = state.hw[cls];
@@ -21345,30 +21413,49 @@ elProgAdd?.addEventListener('click', ()=>{
         if(!students.length) continue;
 
         const cols = (hw && hw.cols) ? hw.cols : [];
-        const failing = [];
+        const warned = [];
 
         for(const stu of students){
           const scores = (hw && hw.data && hw.data[stu.id]) ? hw.data[stu.id] : [];
           const summary = calcHWSummary(scores, cols.length);
           if(summary.count) assessed++; else unassessed++;
-          const avg = summary.avg;
-          if(isHWBelowThreshold(summary, threshold)){
-            failing.push({ stu, avg, scores, cols });
+          const belowThreshold = isHWBelowThreshold(summary, threshold);
+          if(belowThreshold || (includeMissing && summary.missing > 0)){
+            warned.push({ stu, summary, scores, belowThreshold });
           }
         }
 
-        if(failing.length === 0) continue;
-        totalFailing += failing.length;
+        if(warned.length === 0) continue;
+        totalWarned += warned.length;
+        assignmentCount = Math.max(assignmentCount, cols.length);
+        groups.push({cls, warned, cols});
+      }
 
-        // 組 table rows
-        let colHeaders = cols.map(c => `<th class="num">${escapeHTML(c)}</th>`).join('');
-        let rows = failing.map(({ stu, avg, scores, cols: hwCols }) => {
-          const gap = (threshold - avg).toFixed(1);
-          const avgCell = `<td class="num warn-fail">${avg.toFixed(1)}<span class="warn-gap">(-${gap})</span></td>`;
-          const subCells = hwCols.map((_, i) => {
+      if(totalWarned === 0){
+        const emptyMessage = assessed
+          ? (includeMissing ? '目前沒有低於門檻或有作業缺交的學生' : '目前沒有低於門檻的成績')
+          : '尚無可計算的成績';
+        content.innerHTML = `<div class="warning-empty"><span class="warn-empty-icon">📋</span><span class="warn-empty-msg">${emptyMessage}</span><div class="warn-empty-details">${unassessed ? `<div class="warn-empty-count"><strong>${unassessed} 位學生</strong><span>尚無可計算成績</span></div>` : ''}<div class="warn-empty-rules"><span class="warn-empty-rule"><b>未批改・免交</b><span>不計平均</span></span><span class="warn-empty-rule"><b>缺交</b><span>以 0 分計入</span></span></div></div></div>`;
+        if(summaryEl) summaryEl.textContent = `已計算 ${assessed} 人；尚無可計算成績 ${unassessed} 人`;
+        return;
+      }
+
+      const tables = groups.map(({cls, warned, cols}, groupIndex) => {
+        // 各班依原順序連續呈現作業，空間只補在作業區末端。
+        const trailingColumns = assignmentCount - cols.length;
+        const trailingCell = trailingColumns ? `<td class="warning-column-spacer" colspan="${trailingColumns}"></td>` : '';
+        const colHeaders = cols.map(title => `<th scope="col" class="num">${escapeHTML(title)}</th>`).join('');
+        const rows = warned.map(({ stu, summary, scores, belowThreshold }) => {
+          const avg = formatHWAverage(summary, 1);
+          const avgCell = belowThreshold
+            ? `<td class="num warn-fail">${avg}<span class="warn-gap">(-${(threshold - summary.avg).toFixed(1)})</span></td>`
+            : `<td class="num">${avg}</td>`;
+          const subCells = cols.map((_, i) => {
             const value = scores[i];
+            const status = hwValueStatus(value);
+            if(status === 'exempt') return '<td class="num"></td>';
             const score = hwScoreForAverage(value);
-            const cellClass = score !== null && score < threshold ? 'warn-fail' : '';
+            const cellClass = status === 'missing' || (score !== null && score < threshold) ? 'warn-fail' : '';
             return `<td class="num ${cellClass}">${escapeHTML(hwDisplayValue(value))}</td>`;
           }).join('');
           const sc = getScore(cls, stu.id);
@@ -21381,30 +21468,96 @@ elProgAdd?.addEventListener('click', ()=>{
           const violCell = viol > 0
             ? `<td class="num warn-viol">${viol}</td>`
             : `<td class="num">0</td>`;
-          return `<tr><td>${escapeHTML(String(stu.seat ?? ''))}</td><td>${renderStudentName(stu, cls)}</td>${avgCell}${subCells}${scoreCell}${violCell}</tr>`;
+          return `<tr><td>${escapeHTML(String(stu.seat ?? ''))}</td><td>${renderStudentName(stu, cls)}</td>${avgCell}${subCells}${trailingCell}${scoreCell}${violCell}</tr>`;
         }).join('');
 
-        fragments.push(`
+        return `
           <div class="warning-class-group">
             <div class="warning-class-title">
-              <span>${renderClassLabel(cls)}</span>
-              <span class="warning-count-badge">${failing.length} 人</span>
+              <span id="warning-class-${groupIndex}">${renderClassLabel(cls)}</span>
+              <span class="warning-count-badge">${warned.length} 人</span>
             </div>
-            <table class="warning-table">
+            <table class="warning-table" aria-labelledby="warning-class-${groupIndex}">
+              <colgroup>
+                <col class="warning-col-seat"><col class="warning-col-name"><col class="warning-col-average">
+                <col span="${assignmentCount}"><col class="warning-col-score"><col class="warning-col-violations">
+              </colgroup>
               <thead><tr>
-                <th>座號</th><th>姓名</th><th class="num">作業平均</th>${colHeaders}<th class="num">加扣分</th><th class="num">違規</th>
+                <th scope="col">座號</th><th scope="col">姓名</th><th scope="col" class="num">作業平均</th>${colHeaders}${trailingCell}<th scope="col" class="num">加扣分</th><th scope="col" class="num">違規</th>
               </tr></thead>
               <tbody>${rows}</tbody>
             </table>
-          </div>`);
-      }
+          </div>`;
+      });
 
-      if(totalFailing === 0){
-        content.innerHTML = `<div class="warning-empty"><span class="warn-empty-icon">📋</span><span class="warn-empty-msg">${assessed ? '目前沒有低於門檻的成績' : '尚無可計算的成績'}</span><div class="warn-empty-details">${unassessed ? `<div class="warn-empty-count"><strong>${unassessed} 位學生</strong><span>尚無可計算成績</span></div>` : ''}<div class="warn-empty-rules"><span class="warn-empty-rule"><b>未批改・免交</b><span>不計平均</span></span><span class="warn-empty-rule"><b>缺交</b><span>以 0 分計入</span></span></div></div></div>`;
-        if(summaryEl) summaryEl.textContent = `已計算 ${assessed} 人；尚無可計算成績 ${unassessed} 人`;
-      } else {
-        content.innerHTML = fragments.join('');
-        if(summaryEl) summaryEl.textContent = `共 ${totalFailing} 位學生低於 ${threshold} 分；尚無可計算成績 ${unassessed} 人`;
+      content.innerHTML = `<div class="warning-results" style="--warning-assignment-count:${assignmentCount}">${tables.join('')}</div>`;
+      const condition = includeMissing ? `低於 ${threshold} 分或有作業缺交` : `低於 ${threshold} 分`;
+      if(summaryEl) summaryEl.textContent = `共 ${totalWarned} 位學生${condition}；尚無可計算成績 ${unassessed} 人`;
+    }
+
+    function clearWarningPrint(){
+      document.getElementById('warning-print-sheet')?.remove();
+      document.body.classList.remove('warning-printing');
+    }
+
+    function printWarningReport(){
+      if(state.mode !== 'warning') return;
+      clearWarningPrint();
+      try{
+        const scope = document.getElementById('warning-class-select').selectedOptions[0]?.textContent || '所有班級';
+        const includeMissing = document.getElementById('warning-include-missing').checked;
+        const content = document.getElementById('warning-content');
+        const sheet = document.createElement('section');
+        sheet.id = 'warning-print-sheet';
+        sheet.innerHTML = '<style>@page{size:A4 landscape;margin:10mm}</style><h1>成績預警</h1><p></p><p></p>';
+        const [criteria, summary] = sheet.querySelectorAll('p');
+        criteria.textContent = `${scope}｜不及格門檻 ${state.warningThreshold ?? 60} 分${includeMissing ? '｜含缺交學生' : ''}`;
+        summary.textContent = document.getElementById('warning-summary').textContent;
+
+        const sources = [...content.querySelectorAll('.warning-table')];
+        const assignmentsPerPageWidth = 8;
+        // 分段列印過寬的作業清單，每一段都保留學生和摘要欄位。
+        for(const source of sources){
+          const header = source.tHead.rows[0];
+          const sourceRows = [...source.tBodies[0].rows];
+          const assignmentCount = header.cells.length - 5 - (header.querySelector('.warning-column-spacer') ? 1 : 0);
+          const heading = document.getElementById(source.getAttribute('aria-labelledby')).textContent;
+          for(let start = 0; start < assignmentCount; start += assignmentsPerPageWidth){
+            const end = Math.min(start + assignmentsPerPageWidth, assignmentCount);
+            const printed = source.cloneNode(false);
+            printed.removeAttribute('aria-labelledby');
+            const columnWidths = source.querySelector('colgroup').cloneNode(true);
+            columnWidths.children[3].span = end - start;
+            printed.append(columnWidths);
+            const thead = printed.createTHead();
+            const title = document.createElement('th');
+            title.className = 'warning-print-class';
+            title.colSpan = end - start + 5;
+            title.textContent = assignmentCount > assignmentsPerPageWidth
+              ? `${heading}（作業 ${start + 1}-${end}／${assignmentCount}）` : heading;
+            thead.insertRow().append(title);
+            const tbody = printed.createTBody();
+            for(const row of [header, ...sourceRows]){
+              const [seat, name, average, ...rest] = row.cells;
+              const printedRow = (row === header ? thead : tbody).insertRow();
+              for(const cell of [seat, name, average, ...rest.slice(start, end), ...rest.slice(-2)]){
+                printedRow.append(cell.cloneNode(true));
+              }
+            }
+            sheet.append(printed);
+          }
+        }
+        if(!sources.length){
+          const message = document.createElement('p');
+          message.textContent = content.querySelector('.warn-empty-msg').textContent;
+          sheet.append(message);
+        }
+        document.body.append(sheet);
+        document.body.classList.add('warning-printing');
+        window.print();
+      }catch{
+        clearWarningPrint();
+        appAlert('無法開啟成績預警列印，請重新整理後再試一次。');
       }
     }
 
@@ -23072,7 +23225,7 @@ select.class-color-select{flex-shrink:0;box-sizing:border-box;}
     content.style.setProperty('--room-score-padding',padding+'px');content.style.setProperty('--room-score-gap',gap+'px');content.style.setProperty('--room-seat-font',Math.min(12,w*.14,h*.17)+'px');
     if(chip&&stats){
       const parent=stacked?content:stats;if(chip.parentElement!==parent)parent.append(chip);
-      const available=Math.max(1,w-padding*2-(stacked?0:(stats.querySelector('.seat-badge')?.offsetWidth||0)+4)-8);
+      const available=Math.max(1,w-padding*2-(stacked?0:(stats.querySelector('.card-seat')?.offsetWidth||0)+4)-8);
       let font=Math.max(1,Math.min(40,w*.42,h*(stacked?.30:.32),available/Math.max(1,chip.textContent.length*.65)));
       content.style.setProperty('--room-score-font',font+'px');
       for(let i=0;i<3&&chip.scrollWidth>chip.clientWidth;i++){font*=Math.max(.1,(chip.clientWidth-6)/Math.max(1,chip.scrollWidth-6));content.style.setProperty('--room-score-font',font+'px');}
@@ -23297,6 +23450,9 @@ select.class-color-select{flex-shrink:0;box-sizing:border-box;}
   menu('room-view-menu','視圖工具',[zoomTools],viewTools);
   $('room-view-menu').innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
   $('room-view-menu').setAttribute('aria-label','展開或收合視圖工具');$('room-view-menu').title='平移與縮放；也可在作業區用雙指縮放';
+  const printButton=button('room-print','列印',printSeatChart,viewTools);
+  printButton.setAttribute('aria-label','列印座位表');
+  printButton.title='列印座位表或另存為 PDF';
   $('room-multi').innerHTML='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 5V3H3v13h2m7-2 2 2 4-5"/></svg>';
   document.addEventListener('pointerdown',e=>{if(!menus.some(m=>m.panel.contains(e.target)||m.trigger.contains(e.target)))closeMenus();},true);
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){const m=menus.find(m=>!m.panel.hidden);if(m){closeMenus(menus.filter(parent=>parent.panel.contains(m.trigger)));m.trigger.focus({preventScroll:true});e.preventDefault();}}});
@@ -23358,6 +23514,7 @@ select.class-color-select{flex-shrink:0;box-sizing:border-box;}
     $('room-arrange').classList.toggle('active',!editing);$('room-edit').classList.toggle('active',editing);
     $('room-arrange').setAttribute('aria-pressed',String(!editing));$('room-edit').setAttribute('aria-pressed',String(editing));
     arrangeTools.hidden=!active||editing||!!pickedId;pickedTools.hidden=editing||!pickedId;
+    printButton.disabled=!cls;
     const roster=state.classMap[cls]||[],assigned=new Set(Object.values(state.seating[cls]?.map||{})),unplaced=roster.filter(s=>!assigned.has(s.id)).length;
     rosterButton.textContent='待入座 '+unplaced+' 人';rosterButton.title=seatPanelCollapsed?'展開待入座名單':'收起待入座名單';rosterButton.setAttribute('aria-expanded',String(!seatPanelCollapsed));
     const hasStudentDesks=!!board.querySelector('.room-desk');
@@ -23441,6 +23598,121 @@ select.class-color-select{flex-shrink:0;box-sizing:border-box;}
       }
       Object.assign(n.style,{left:f.x*scale+'px',top:f.y*scale+'px',width:f.width*scale+'px',height:f.height*scale+'px'});n.dataset.angle=String(f.angle||0);return n;
   }
+  function clearSeatPrint(){
+    $('seat-print-sheet')?.remove();
+    document.body.classList.remove('seat-printing');
+  }
+  window.addEventListener('afterprint',clearSeatPrint);
+
+  function printSeatChart(){
+    const cls=elSelect.value;
+    if(state.mode!=='seat'||!cls)return;
+    clearSeatPrint();
+    try{
+      const seats=ensureSeatState(cls),layout=seats.layout||M.legacy(seats);
+      const desks=Object.entries(layout.desks),disabled=new Set(seats.disabled),roster=getSortedList(cls);
+      const studentsById=new Map(roster.map(student=>[student.id,student]));
+      const seated=new Set();
+      const assignments=desks.map(([key,desk])=>{
+        const student=studentsById.get(seats.map?.[key]);
+        if(disabled.has(key)||!student||seated.has(student.id))return {key,desk};
+        seated.add(student.id);
+        return {key,desk,student};
+      });
+      const waiting=roster.filter(student=>!seated.has(student.id));
+      const sheet=document.createElement('section');
+      sheet.id='seat-print-sheet';
+      sheet.innerHTML='<style>@page{size:A4 landscape;margin:10mm}</style><h1></h1><div class="seat-print-map" aria-label="教室座位圖"></div>';
+      sheet.querySelector('h1').textContent=`${cls} 座位表`;
+      document.body.append(sheet);
+
+      const map=sheet.querySelector('.seat-print-map');
+      const bounds=[...Object.values(layout.desks),...layout.fixtures].map(M.bounds);
+      const left=Math.min(0,...bounds.map(box=>box.left)),top=Math.min(0,...bounds.map(box=>box.top));
+      const right=Math.max(layout.width,...bounds.map(box=>box.right)),bottom=Math.max(layout.height,...bounds.map(box=>box.bottom));
+      const width=right-left,height=bottom-top;
+      const columns=6,pxPerMm=96/25.4;
+      // 保留標題與待入座名單的空間。超長名單可在後續 A4 紙繼續列印。
+      const listHeight=waiting.length ? 9+5.6*Math.ceil(waiting.length/columns) : 0;
+      const maxHeight=Math.max(94,177-listHeight);
+      const scale=Math.min(275/width,(desks.length ? maxHeight : Math.min(70,maxHeight))/height)*pxPerMm;
+      map.style.width=width*scale+2+'px';
+      map.style.height=height*scale+2+'px';
+
+      function placeObject(className,item){
+        const node=document.createElement('div'),{x,y,width,height,angle=0}=item;
+        node.className=className;
+        Object.assign(node.style,{
+          left:(x-left)*scale+1+'px',top:(y-top)*scale+1+'px',
+          width:width*scale+'px',height:height*scale+'px'
+        });
+        node.style.setProperty('--seat-print-angle',angle+'deg');
+        map.append(node);
+        return node;
+      }
+      // 紙本文字保持正向，桌子的外框依教室配置旋轉。
+      function placeLabel(node,item,lines){
+        const angle=item.angle||0,size=M.contentSize(angle,item.width,item.height);
+        const width=size.width*scale*.88,height=size.height*scale*.86;
+        const label=document.createElement('div');
+        label.className='seat-print-label';
+        node.append(label);
+        const lineHeight=Math.max(.5,(height-lines.length+1)/lines.length/1.15);
+        for(const [text,className,maxFont] of lines){
+          const line=document.createElement('span');
+          line.className=className;
+          line.textContent=text;
+          label.append(line);
+          const style=getComputedStyle(line);
+          fixtureTextMeasure.font=`${style.fontWeight} 100px ${style.fontFamily}`;
+          const textWidth=fixtureTextMeasure.measureText(text).width/100;
+          line.style.fontSize=Math.min(maxFont,lineHeight,width/Math.max(.1,textWidth))+'px';
+        }
+      }
+
+      placeObject('seat-print-wall',{x:0,y:0,width:layout.width,height:layout.height});
+      for(const fixture of layout.fixtures){
+        const node=placeObject('seat-print-object seat-print-fixture',fixture);
+        node.dataset.type=fixture.type;
+        const label=fixtureLabel(fixture)+(fixture.doorStyle==='blocked'?' ×':'');
+        placeLabel(node,fixture,[[label,'seat-print-fixture-label',14]]);
+      }
+      for(const {key,desk,student} of assignments){
+        const item={width:160,height:100,...desk};
+        const node=placeObject('seat-print-object seat-print-desk',item);
+        node.dataset.seatKey=key;
+        if(disabled.has(key)){
+          node.dataset.type='disabled';
+          placeLabel(node,item,[['×','',14]]);
+        }else if(student){
+          const lines=[[student.name,'seat-print-name',17]];
+          if(student.seat!=null&&student.seat!=='')lines.unshift([String(student.seat),'seat-print-number',12]);
+          placeLabel(node,item,lines);
+        }
+      }
+
+      if(waiting.length){
+        const pending=document.createElement('section');
+        pending.className='seat-print-pending';
+        pending.innerHTML='<h2></h2><table><tbody></tbody></table>';
+        pending.querySelector('h2').textContent=`未安排座位（${waiting.length} 人）`;
+        const list=pending.querySelector('tbody');
+        for(let i=0;i<waiting.length;i+=columns){
+          const row=list.insertRow();
+          for(let j=0;j<columns;j++){
+            const cell=row.insertCell(),student=waiting[i+j];
+            if(student)cell.textContent=`${student.seat??''} ${student.name}`.trim();
+          }
+        }
+        sheet.append(pending);
+      }
+      document.body.classList.add('seat-printing');
+      window.print();
+    }catch{
+      clearSeatPrint();
+      appAlert('無法開啟座位表列印，請重新整理後再試一次。');
+    }
+  }
   function decorate(host,cls,isScore){
     if(!cls)return;
     const s=ensureSeatState(cls),l=isScore?(s.layout||M.legacy(s)):floorLayout(host,s),kind=isScore?'score':'seat';
@@ -23473,7 +23745,21 @@ select.class-color-select{flex-shrink:0;box-sizing:border-box;}
       if(off){n.classList.add('room-disabled');n.setAttribute('aria-label','禁止入座，雙擊恢復');}
       n.style.left=d.x*scale+'px';n.style.top=d.y*scale+'px';n.style.width=(d.width||160)*scale+'px';n.style.height=(d.height||100)*scale+'px';n.style.setProperty('transform',`rotate(${d.angle}deg)`,'important');
       const size=M.contentSize(d.angle,d.width||160,d.height||100),content=isScore?document.createElement('div'):n.querySelector('.tile');
-      if(content){if(!isScore)content.classList.toggle('room-compact',size.width*scale<70);if(isScore){content.className='room-upright';content.append(...n.childNodes);n.append(content);const stats=document.createElement('div');stats.className='room-stats';const badge=content.querySelector('.seat-badge'),chip=content.querySelector('.score-chip');if(badge)stats.append(badge);if(chip)stats.append(chip);content.prepend(stats);}content.style.setProperty('--counter-angle',(-d.angle)+'deg');content.style.setProperty('--inner-width',(size.width*scale)+'px');content.style.setProperty('--inner-height',(size.height*scale)+'px');}
+      if(content){
+        if(isScore){
+          content.className='room-upright';content.append(...n.childNodes);n.append(content);
+          const stats=document.createElement('div');stats.className='room-stats';
+          const seat=content.querySelector('.card-seat'),chip=content.querySelector('.score-chip');
+          if(seat)stats.append(seat);
+          if(chip)stats.append(chip);
+          content.prepend(stats);
+        }else{
+          content.classList.toggle('room-compact',size.width*scale<70);
+        }
+        content.style.setProperty('--counter-angle',(-d.angle)+'deg');
+        content.style.setProperty('--inner-width',(size.width*scale)+'px');
+        content.style.setProperty('--inner-height',(size.height*scale)+'px');
+      }
       n.dataset.angle=String(d.angle);n.dataset.sized=String(d.width!==undefined||d.height!==undefined);
       if(isScore&&n.querySelector('.student-name')){n.dataset.roomStudent=s.map[key];n.setAttribute('role','button');n.setAttribute('aria-label',`${n.querySelector('.student-name').textContent}，點選後加扣分`);const pick=e=>{const r=n.getBoundingClientRect();scoreAnchor=e?.detail?{x:(e.clientX-r.left)/r.width,y:(e.clientY-r.top)/r.height}:{x:1,y:.5};selectedScore=s.map[key];selectedScoreClass=cls;syncTools();};n.addEventListener('click',e=>{if(!e.target.closest('button'))pick(e);});n.addEventListener('keydown',e=>{if(['Enter',' '].includes(e.key)&&!e.target.closest('button')){e.preventDefault();pick();$('room-score-add').focus({preventScroll:true});}});}
       surface.append(n);
